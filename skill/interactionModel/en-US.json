@@ -1,0 +1,164 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "wegmans shopper",
+      "intents": [
+        {
+          "name": "AddItemIntent",
+          "slots": [
+            {
+              "name": "item",
+              "type": "GROCERY_ITEM"
+            }
+          ],
+          "samples": [
+            "add {item}",
+            "add {item} to my list",
+            "add {item} to the list",
+            "I need {item}",
+            "put {item} on my list",
+            "get some {item}",
+            "don't forget {item}",
+            "also get {item}",
+            "pick up {item}",
+            "I need to get {item}"
+          ]
+        },
+        {
+          "name": "RemoveItemIntent",
+          "slots": [
+            {
+              "name": "item",
+              "type": "GROCERY_ITEM"
+            }
+          ],
+          "samples": [
+            "remove {item}",
+            "delete {item}",
+            "take off {item}",
+            "take {item} off my list",
+            "delete {item} from my list",
+            "remove {item} from the list",
+            "I don't need {item}",
+            "I don't need {item} anymore",
+            "scratch {item}"
+          ]
+        },
+        {
+          "name": "ViewListIntent",
+          "slots": [],
+          "samples": [
+            "what's on my list",
+            "read my list",
+            "show my list",
+            "what do I need",
+            "what do I need to get",
+            "read back my grocery list",
+            "tell me what's on my list",
+            "what's on the list",
+            "read my grocery list"
+          ]
+        },
+        {
+          "name": "ClearListIntent",
+          "slots": [],
+          "samples": [
+            "clear my list",
+            "delete everything",
+            "delete everything on my list",
+            "start my list over",
+            "empty my list",
+            "remove everything",
+            "start over",
+            "wipe my list",
+            "erase my list"
+          ]
+        },
+        {
+          "name": "SendToWegmansIntent",
+          "slots": [],
+          "samples": [
+            "send my list to Wegmans",
+            "fill my Wegmans cart",
+            "fill my cart",
+            "add everything to my cart",
+            "add everything to my Wegmans cart",
+            "send it to Wegmans",
+            "order my groceries",
+            "go shopping",
+            "I'm ready to order",
+            "shop at Wegmans",
+            "start my Wegmans order"
+          ]
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        }
+      ],
+      "types": [
+        {
+          "name": "GROCERY_ITEM",
+          "values": [
+            { "name": { "value": "whole milk" } },
+            { "name": { "value": "skim milk" } },
+            { "name": { "value": "almond milk" } },
+            { "name": { "value": "oat milk" } },
+            { "name": { "value": "eggs" } },
+            { "name": { "value": "butter" } },
+            { "name": { "value": "sourdough bread" } },
+            { "name": { "value": "white bread" } },
+            { "name": { "value": "whole wheat bread" } },
+            { "name": { "value": "orange juice" } },
+            { "name": { "value": "apple juice" } },
+            { "name": { "value": "chicken breast" } },
+            { "name": { "value": "ground beef" } },
+            { "name": { "value": "salmon" } },
+            { "name": { "value": "pasta" } },
+            { "name": { "value": "pasta sauce" } },
+            { "name": { "value": "olive oil" } },
+            { "name": { "value": "rice" } },
+            { "name": { "value": "cheddar cheese" } },
+            { "name": { "value": "mozzarella" } },
+            { "name": { "value": "yogurt" } },
+            { "name": { "value": "greek yogurt" } },
+            { "name": { "value": "coffee" } },
+            { "name": { "value": "tea" } },
+            { "name": { "value": "paper towels" } },
+            { "name": { "value": "toilet paper" } },
+            { "name": { "value": "dish soap" } },
+            { "name": { "value": "laundry detergent" } },
+            { "name": { "value": "aluminum foil" } },
+            { "name": { "value": "plastic wrap" } },
+            { "name": { "value": "trash bags" } },
+            { "name": { "value": "zip lock bags" } },
+            { "name": { "value": "shampoo" } },
+            { "name": { "value": "conditioner" } },
+            { "name": { "value": "toothpaste" } },
+            { "name": { "value": "hand soap" } },
+            { "name": { "value": "bananas" } },
+            { "name": { "value": "apples" } },
+            { "name": { "value": "avocados" } },
+            { "name": { "value": "tomatoes" } },
+            { "name": { "value": "spinach" } },
+            { "name": { "value": "broccoli" } },
+            { "name": { "value": "carrots" } },
+            { "name": { "value": "onions" } },
+            { "name": { "value": "garlic" } },
+            { "name": { "value": "potatoes" } },
+            { "name": { "value": "lemons" } },
+            { "name": { "value": "limes" } }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "version": "1.0",
+  "session": {
+    "new": false,
+    "sessionId": "amzn1.echo-api.session.test-session-id",
+    "application": {
+      "applicationId": "amzn1.ask.skill.test-skill-id"
+    },
+    "user": {
+      "userId": "amzn1.ask.account.test-user-id"
+    }
+  },
+  "context": {
+    "System": {
+      "application": {
+        "applicationId": "amzn1.ask.skill.test-skill-id"
+      },
+      "user": {
+        "userId": "amzn1.ask.account.test-user-id"
+      },
+      "device": {
+        "deviceId": "amzn1.ask.device.test-device-id",
+        "supportedInterfaces": {}
+      },
+      "apiEndpoint": "https://api.amazonalexa.com",
+      "apiAccessToken": "test-api-access-token"
+    }
+  },
+  "request": {
+    "type": "IntentRequest",
+    "requestId": "amzn1.echo-api.request.test-request-id",
+    "timestamp": "2025-01-15T10:00:00Z",
+    "locale": "en-US",
+    "intent": {
+      "name": "AddItemIntent",
+      "confirmationStatus": "NONE",
+      "slots": {
+        "item": {
+          "name": "item",
+          "value": "whole milk",
+          "confirmationStatus": "NONE",
+          "source": "USER"
+        }
+      }
+    }
+  }
+}
