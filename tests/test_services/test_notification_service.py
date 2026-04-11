@@ -21,7 +21,11 @@ def test_telegram_notification_sent(svc):
     mock_resp.ok = True
 
     with patch("app.services.notification_service.requests.post", return_value=mock_resp) as mock_post:
-        svc.send_telegram_notification(filled_count=5, total_count=5)
+        svc.send_telegram_notification(
+            filled_count=5,
+            total_count=5,
+            review_url="https://myapp.run.app/cart-review/abc123",
+        )
 
     mock_post.assert_called_once()
     call_kwargs = mock_post.call_args[1]
@@ -29,6 +33,7 @@ def test_telegram_notification_sent(svc):
     assert payload["chat_id"] == "123456789"
     assert "5" in payload["text"]
     assert "wegmans.com/cart" in payload["text"]
+    assert "cart-review" in payload["text"]
 
 
 def test_telegram_skipped_if_no_token():

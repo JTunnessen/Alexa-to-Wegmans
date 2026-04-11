@@ -21,7 +21,7 @@ gcloud run deploy "$SERVICE" \
   --min-instances 0 \
   --max-instances 3 \
   --set-env-vars "GCP_PROJECT_ID=$PROJECT_ID" \
-  --set-secrets "WEGMANS_API_KEY=wegmans-api-key:latest,WEGMANS_USERNAME=wegmans-username:latest,WEGMANS_PASSWORD=wegmans-password:latest,ALEXA_CLIENT_ID=alexa-client-id:latest,ALEXA_CLIENT_SECRET=alexa-client-secret:latest,OPENCLAW_HOOK_TOKEN=openclaw-hook-token:latest,TELEGRAM_BOT_TOKEN=telegram-bot-token:latest,TELEGRAM_CHAT_ID=telegram-chat-id:latest" \
+  --set-secrets "WEGMANS_USERNAME=wegmans-username:latest,WEGMANS_PASSWORD=wegmans-password:latest,ALEXA_CLIENT_ID=alexa-client-id:latest,ALEXA_CLIENT_SECRET=alexa-client-secret:latest,OPENCLAW_HOOK_TOKEN=openclaw-hook-token:latest,TELEGRAM_BOT_TOKEN=telegram-bot-token:latest,TELEGRAM_CHAT_ID=telegram-chat-id:latest" \
   --no-allow-unauthenticated
 
 SERVICE_URL=$(gcloud run services describe "$SERVICE" \

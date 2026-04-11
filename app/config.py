@@ -15,7 +15,6 @@ class Settings:
     ALEXA_CLIENT_ID: str
     ALEXA_CLIENT_SECRET: str
 
-    WEGMANS_API_KEY: str
     WEGMANS_STORE_ID: str
     WEGMANS_USERNAME: str
     WEGMANS_PASSWORD: str
@@ -55,7 +54,6 @@ def load_settings() -> Settings:
         ALEXA_CLIENT_ID=_env("ALEXA_CLIENT_ID"),
         ALEXA_CLIENT_SECRET=_env("ALEXA_CLIENT_SECRET"),
 
-        WEGMANS_API_KEY=_env("WEGMANS_API_KEY"),
         WEGMANS_STORE_ID=_env("WEGMANS_STORE_ID", "59"),
         WEGMANS_USERNAME=_env("WEGMANS_USERNAME"),
         WEGMANS_PASSWORD=_env("WEGMANS_PASSWORD"),

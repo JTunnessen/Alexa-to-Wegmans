@@ -10,7 +10,7 @@ SA_EMAIL="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
 echo "Granting roles to service account: $SA_EMAIL"
 
 # Secret Manager: read secrets
-for SECRET in wegmans-api-key wegmans-username wegmans-password \
+for SECRET in wegmans-username wegmans-password \
               alexa-client-id alexa-client-secret openclaw-hook-token \
               telegram-bot-token telegram-chat-id; do
   gcloud secrets add-iam-policy-binding "$SECRET" \

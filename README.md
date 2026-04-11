@@ -27,9 +27,11 @@ Voice-activated grocery ordering: manage your grocery list via Amazon Echo, then
 |---|---|
 | Amazon Developer account | [developer.amazon.com](https://developer.amazon.com) |
 | GCP project with billing enabled | [console.cloud.google.com](https://console.cloud.google.com) |
-| Wegmans API key | [dev.wegmans.io](https://dev.wegmans.io) |
+| Wegmans account (email + password) | [wegmans.com](https://www.wegmans.com) — your normal login |
 | OpenClaw Voice account | [openclawvoice.com](https://openclawvoice.com) |
 | Telegram bot token | Message [@BotFather](https://t.me/BotFather) on Telegram |
+
+> **No Wegmans API key required.** Cart search and add-to-cart are fully automated through browser automation (Playwright headless Chromium) on wegmans.com using your regular account credentials.
 
 ---
 
@@ -69,7 +71,6 @@ bash scripts/setup_secrets.sh
 Then populate each secret with its actual value:
 
 ```bash
-echo -n "YOUR_VALUE" | gcloud secrets versions add wegmans-api-key --data-file=-
 echo -n "YOUR_VALUE" | gcloud secrets versions add wegmans-username --data-file=-
 echo -n "YOUR_VALUE" | gcloud secrets versions add wegmans-password --data-file=-
 echo -n "YOUR_VALUE" | gcloud secrets versions add alexa-client-id --data-file=-
@@ -278,6 +279,17 @@ print('Telegram message sent')
 ```
 
 ---
+
+## Cart Review Page
+
+After you say "send my list to Wegmans", the skill fills your cart in the background. When it finishes, you receive:
+
+1. **Echo chime** — "Your Wegmans cart is ready!"
+2. **Telegram message** — includes two links:
+   - **See what was added** → opens the cart review page (served by this app)
+   - **Open Wegmans cart** → goes directly to `wegmans.com/cart`
+
+The review page (`/cart-review/<job-id>`) shows a table of every item, the matched product, and whether it was successfully added. It auto-refreshes every 5 seconds while the job is still running. Once complete, a **Open Wegmans Cart** button appears for final checkout.
 
 ## Architecture Notes
 

@@ -25,13 +25,8 @@ def get_list_service():
 def get_cart_service():
     from app.services.cart_service import CartService
     from app.services.notification_service import NotificationService
-    from app.wegmans.api_client import WegmansApiClient
 
     s = _settings()
-    api_client = WegmansApiClient(
-        api_key=s.WEGMANS_API_KEY,
-        store_id=s.WEGMANS_STORE_ID,
-    )
     notification_service = NotificationService(
         alexa_client_id=s.ALEXA_CLIENT_ID,
         alexa_client_secret=s.ALEXA_CLIENT_SECRET,
@@ -40,9 +35,9 @@ def get_cart_service():
     )
     return CartService(
         db=_db(),
-        api_client=api_client,
         wegmans_username=s.WEGMANS_USERNAME,
         wegmans_password=s.WEGMANS_PASSWORD,
         wegmans_store_id=s.WEGMANS_STORE_ID,
         notification_service=notification_service,
+        service_base_url=s.CLOUD_RUN_SERVICE_URL,
     )

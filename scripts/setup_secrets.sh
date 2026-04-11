@@ -6,7 +6,6 @@ set -euo pipefail
 PROJECT_ID="${GCP_PROJECT_ID:-$(gcloud config get-value project)}"
 
 SECRETS=(
-  wegmans-api-key
   wegmans-username
   wegmans-password
   alexa-client-id

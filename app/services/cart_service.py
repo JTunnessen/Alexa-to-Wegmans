@@ -8,34 +8,36 @@ from typing import List
 from google.cloud import firestore
 
 from app.services.notification_service import NotificationService
-from app.wegmans.api_client import WegmansApiClient
 from app.wegmans.cart_automator import WegmansCartAutomator
 
 logger = logging.getLogger(__name__)
 
+WEGMANS_CART_URL = "https://www.wegmans.com/cart"
+
 
 class CartService:
     """
-    Orchestrates grocery cart filling:
+    Orchestrates grocery cart filling entirely through browser automation:
       1. Persist a cart job to Firestore
-      2. Background thread: search each item, run Playwright, notify user
+      2. Background thread: run Playwright to search + add each item
+      3. Notify user when done (Alexa + Telegram with review page link)
     """
 
     def __init__(
         self,
         db: firestore.Client,
-        api_client: WegmansApiClient,
         wegmans_username: str,
         wegmans_password: str,
         wegmans_store_id: str,
         notification_service: NotificationService,
+        service_base_url: str,
     ):
         self.db = db
-        self.api_client = api_client
         self.wegmans_username = wegmans_username
         self.wegmans_password = wegmans_password
         self.wegmans_store_id = wegmans_store_id
         self.notification_service = notification_service
+        self.service_base_url = service_base_url  # used to build review page URL
 
     # ─── Public API ───────────────────────────────────────────────────────────
 
@@ -47,7 +49,7 @@ class CartService:
     ) -> str:
         """
         Persist a cart job and start a background thread to fill the cart.
-        Returns the job_id immediately (before cart filling is complete).
+        Returns the job_id immediately (non-blocking).
         """
         job_id = str(uuid.uuid4())
 
@@ -59,6 +61,7 @@ class CartService:
             "total_items": len(items),
             "filled_items": 0,
             "results": [],
+            "review_url": self._review_url(job_id),
             "created_at": firestore.SERVER_TIMESTAMP,
             "completed_at": None,
         })
@@ -66,12 +69,18 @@ class CartService:
         thread = threading.Thread(
             target=asyncio.run,
             args=(self._run_cart_job(job_id, user_id, items, api_access_token),),
-            daemon=False,  # keep process alive until thread finishes
-            name=f"cart-job-{job_id[:8]}",
+            daemon=False,
+            name=f"cart-{job_id[:8]}",
         )
         thread.start()
-        logger.info("Cart job %s enqueued for user %s", job_id[:8], user_id[:8])
+        logger.info("Cart job %s enqueued (%d items) for user %s",
+                    job_id[:8], len(items), user_id[:8])
         return job_id
+
+    def get_job(self, job_id: str) -> dict:
+        """Return the cart job document, or {} if not found."""
+        doc = self.db.collection("cart_jobs").document(job_id).get()
+        return doc.to_dict() if doc.exists else {}
 
     # ─── Background worker ────────────────────────────────────────────────────
 
@@ -84,33 +93,30 @@ class CartService:
     ) -> None:
         self._update_job(job_id, {"status": "running"})
 
-        # Step 1: search each item via the Wegmans API
-        search_results = []
-        for item in items:
-            results = self.api_client.search_products(item, limit=1)
-            best = results[0] if results else None
-            search_results.append((item, best))
-
-        # Step 2: load cached Playwright session (if any)
+        # Load cached Playwright session (avoids re-login)
         saved_state = self._load_session(user_id)
 
-        # Step 3: Playwright cart automation
         automator = WegmansCartAutomator(
             username=self.wegmans_username,
             password=self.wegmans_password,
             store_id=self.wegmans_store_id,
             saved_storage_state=saved_state,
         )
-        cart_results = await automator.fill_cart(search_results)
 
-        # Step 4: persist updated session cookies
+        # Run browser automation — searches wegmans.com for each item
+        cart_results = await automator.fill_cart(items)
+
+        # Persist updated session cookies
         if automator.final_storage_state:
             self._save_session(user_id, automator.final_storage_state)
 
-        # Step 5: update Firestore job document
+        # Summarise results
         filled = sum(1 for r in cart_results if r.added)
         total = len(cart_results)
-        status = "success" if filled == total else ("partial" if filled > 0 else "failed")
+        status = "success" if filled == total else (
+            "partial" if filled > 0 else "failed"
+        )
+        review_url = self._review_url(job_id)
 
         self._update_job(job_id, {
             "status": status,
@@ -118,16 +124,14 @@ class CartService:
             "results": [dataclasses.asdict(r) for r in cart_results],
             "completed_at": firestore.SERVER_TIMESTAMP,
         })
-        logger.info(
-            "Cart job %s complete: %s (%d/%d filled)",
-            job_id[:8], status, filled, total,
-        )
+        logger.info("Cart job %s complete: %s (%d/%d)", job_id[:8], status, filled, total)
 
-        # Step 6: notify the user
+        # Notify via Alexa + Telegram (both include the review page link)
         self.notification_service.notify_cart_ready(
             user_id=user_id,
             filled_count=filled,
             total_count=total,
+            review_url=review_url,
         )
 
     # ─── Firestore helpers ────────────────────────────────────────────────────
@@ -135,12 +139,8 @@ class CartService:
     def _update_job(self, job_id: str, data: dict) -> None:
         self.db.collection("cart_jobs").document(job_id).update(data)
 
-    def _load_session(self, user_id: str) -> str | None:
-        doc = (
-            self.db.collection("wegmans_sessions")
-            .document(user_id)
-            .get()
-        )
+    def _load_session(self, user_id: str):
+        doc = self.db.collection("wegmans_sessions").document(user_id).get()
         if doc.exists:
             return doc.to_dict().get("playwright_storage_state")
         return None
@@ -154,3 +154,7 @@ class CartService:
             "saved_at": firestore.SERVER_TIMESTAMP,
             "expires_at": expiry.isoformat(),
         })
+
+    def _review_url(self, job_id: str) -> str:
+        base = self.service_base_url.rstrip("/")
+        return f"{base}/cart-review/{job_id}"

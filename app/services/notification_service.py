@@ -41,10 +41,11 @@ class NotificationService:
         user_id: str,
         filled_count: int,
         total_count: int,
+        review_url: str = "",
     ) -> None:
         """Fire both notifications. Errors in one do not suppress the other."""
-        self._send_alexa_notification(user_id, filled_count, total_count)
-        self.send_telegram_notification(filled_count, total_count)
+        self._send_alexa_notification(user_id, filled_count, total_count, review_url)
+        self.send_telegram_notification(filled_count, total_count, review_url)
 
     # ─── Alexa Proactive Events ───────────────────────────────────────────────
 
@@ -53,6 +54,7 @@ class NotificationService:
         user_id: str,
         filled_count: int,
         total_count: int,
+        review_url: str = "",
     ) -> None:
         try:
             token = self._get_alexa_access_token()
@@ -77,7 +79,7 @@ class NotificationService:
                         "locale": "en-US",
                         "creatorName": "Wegmans Shopper",
                         "messageSummary": self._cart_message(
-                            filled_count, total_count
+                            filled_count, total_count, review_url
                         ),
                     }
                 ],
@@ -129,17 +131,21 @@ class NotificationService:
     # ─── Telegram ─────────────────────────────────────────────────────────────
 
     def send_telegram_notification(
-        self, filled_count: int, total_count: int
+        self, filled_count: int, total_count: int, review_url: str = ""
     ) -> None:
         if not self.telegram_bot_token or not self.telegram_chat_id:
             logger.warning("Telegram credentials not configured, skipping")
             return
 
         try:
+            review_line = (
+                f"\n[See what was added]({review_url})" if review_url else ""
+            )
             message = (
                 f"*Wegmans cart ready!*\n"
-                f"{filled_count}/{total_count} items added.\n"
-                f"[Review your cart](https://www.wegmans.com/cart)"
+                f"{filled_count}/{total_count} items added."
+                f"{review_line}\n"
+                f"[Open Wegmans cart](https://www.wegmans.com/cart)"
             )
             resp = requests.post(
                 f"{TELEGRAM_API_BASE}/bot{self.telegram_bot_token}/sendMessage",
@@ -165,14 +171,15 @@ class NotificationService:
     # ─── Helpers ──────────────────────────────────────────────────────────────
 
     @staticmethod
-    def _cart_message(filled_count: int, total_count: int) -> str:
+    def _cart_message(filled_count: int, total_count: int, review_url: str = "") -> str:
+        review_hint = f" Review at: {review_url}" if review_url else ""
         if filled_count == total_count:
             return (
-                f"Your Wegmans cart is ready! All {total_count} items have been added. "
-                "Open the Wegmans app to review and checkout."
+                f"Your Wegmans cart is ready! All {total_count} items have been added."
+                f"{review_hint} Then open the Wegmans app to checkout."
             )
         return (
             f"Your Wegmans cart is partially filled. "
-            f"{filled_count} of {total_count} items were added. "
-            "Open the Wegmans app to review and complete your order."
+            f"{filled_count} of {total_count} items were added."
+            f"{review_hint} Open the Wegmans app to complete your order."
         )

@@ -40,16 +40,6 @@ def mock_firestore():
         yield mock_db
 
 
-@pytest.fixture
-def mock_wegmans_api():
-    """Return a mock WegmansApiClient."""
-    mock_client = MagicMock()
-    with patch(
-        "app.wegmans.api_client.WegmansApiClient.search_products",
-        return_value=[],
-    ):
-        yield mock_client
-
 
 @pytest.fixture
 def flask_app(mock_firestore):
@@ -75,6 +65,3 @@ def send_to_wegmans_request():
     return load_fixture("alexa_send_to_wegmans_request.json")
 
 
-@pytest.fixture
-def wegmans_search_response():
-    return load_fixture("wegmans_search_response.json")
